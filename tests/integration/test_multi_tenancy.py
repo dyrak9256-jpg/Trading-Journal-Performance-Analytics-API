@@ -1,20 +1,30 @@
+# tests/integration/test_multi_tenancy.py
 import pytest
 from httpx import AsyncClient
 
 
-async def create_user_and_login(client: AsyncClient, email: str, password: str) -> str:
-    await client.post("/api/v1/auth/register", json={"email": email, "password": password})
-    login_response = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
-    return login_response.json()["access_token"]
-
-
 @pytest.mark.asyncio
-async def test_account_access_control(client: AsyncClient):
-    token_user1 = await create_user_and_login(client, "user1@example.com", "password123")
-    token_user2 = await create_user_and_login(client, "user2@example.com", "password123")
+async def test_user_cannot_access_other_user_account(client: AsyncClient):
+    user1_data = {
+        "email": "user1@example.com",
+        "password": "SecurePass123"
+    }
+    user2_data = {
+        "email": "user2@example.com",
+        "password": "SecurePass123"
+    }
     
-    headers_user1 = {"Authorization": f"Bearer {token_user1}"}
-    headers_user2 = {"Authorization": f"Bearer {token_user2}"}
+    await client.post("/api/v1/auth/register", json=user1_data)
+    await client.post("/api/v1/auth/register", json=user2_data)
+    
+    login1 = await client.post("/api/v1/auth/login", json=user1_data)
+    login2 = await client.post("/api/v1/auth/login", json=user2_data)
+    
+    token1 = login1.json()["access_token"]
+    token2 = login2.json()["access_token"]
+    
+    headers1 = {"Authorization": f"Bearer {token1}"}
+    headers2 = {"Authorization": f"Bearer {token2}"}
     
     account_data = {
         "name": "User1 Account",
@@ -23,46 +33,86 @@ async def test_account_access_control(client: AsyncClient):
         "currency": "USD"
     }
     
-    create_response = await client.post("/api/v1/accounts/", json=account_data, headers=headers_user1)
-    assert create_response.status_code == 201
-    account_id = create_response.json()["id"]
-    
-    forbidden_response = await client.get(f"/api/v1/accounts/{account_id}", headers=headers_user2)
-    assert forbidden_response.status_code == 403
-    assert "Access denied" in forbidden_response.json()["detail"]
-
-
-@pytest.mark.asyncio
-async def test_trade_access_control(client: AsyncClient):
-    token_user1 = await create_user_and_login(client, "trader1@example.com", "password123")
-    token_user2 = await create_user_and_login(client, "trader2@example.com", "password123")
-    
-    headers_user1 = {"Authorization": f"Bearer {token_user1}"}
-    headers_user2 = {"Authorization": f"Bearer {token_user2}"}
-    
     account_response = await client.post(
         "/api/v1/accounts/",
-        json={"name": "Test Account", "broker": "BINANCE", "initial_balance": "5000.0000"},
-        headers=headers_user1
+        json=account_data,
+        headers=headers1
     )
     account_id = account_response.json()["id"]
     
+    response = await client.get(
+        f"/api/v1/accounts/{account_id}",
+        headers=headers2
+    )
+    
+    assert response.status_code == 403
+    assert "Access denied" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_user_cannot_access_other_user_trades(client: AsyncClient):
+    from datetime import datetime, timedelta
+    
+    user1_data = {
+        "email": "tradeuser1@example.com",
+        "password": "SecurePass123"
+    }
+    user2_data = {
+        "email": "tradeuser2@example.com",
+        "password": "SecurePass123"
+    }
+    
+    await client.post("/api/v1/auth/register", json=user1_data)
+    await client.post("/api/v1/auth/register", json=user2_data)
+    
+    login1 = await client.post("/api/v1/auth/login", json=user1_data)
+    login2 = await client.post("/api/v1/auth/login", json=user2_data)
+    
+    token1 = login1.json()["access_token"]
+    token2 = login2.json()["access_token"]
+    
+    headers1 = {"Authorization": f"Bearer {token1}"}
+    headers2 = {"Authorization": f"Bearer {token2}"}
+    
+    account_data = {
+        "name": "User1 Account",
+        "broker": "BINANCE",
+        "initial_balance": "10000.0000",
+        "currency": "USD"
+    }
+    account_response = await client.post(
+        "/api/v1/accounts/",
+        json=account_data,
+        headers=headers1
+    )
+    account_id = account_response.json()["id"]
+    
+    now = datetime.utcnow()
     trade_data = {
         "account_id": account_id,
         "ticker": "BTCUSDT",
-        "timeframe": "H1",
+        "timeframe": "M5",
         "direction": "LONG",
-        "entry_price": "50000.0000",
-        "exit_price": "51000.0000",
-        "quantity": "0.1",
+        "entry_price": "50000.00000000",
+        "exit_price": "51000.00000000",
+        "quantity": "0.10000000",
         "gross_pnl": "100.0000",
-        "commission": "5.0000",
-        "entry_at": "2024-01-01T10:00:00Z",
-        "exit_at": "2024-01-01T12:00:00Z"
+        "commission": "10.0000",
+        "entry_at": now.isoformat(),
+        "exit_at": (now + timedelta(hours=1)).isoformat()
     }
     
-    create_trade_response = await client.post("/api/v1/trades/", json=trade_data, headers=headers_user1)
-    assert create_trade_response.status_code == 201
+    trade_response = await client.post(
+        "/api/v1/trades/",
+        json=trade_data,
+        headers=headers1
+    )
+    trade_id = trade_response.json()["id"]
     
-    forbidden_trades_response = await client.get(f"/api/v1/trades/?account_id={account_id}", headers=headers_user2)
-    assert forbidden_trades_response.status_code == 403
+    response = await client.get(
+        f"/api/v1/trades/{trade_id}",
+        headers=headers2
+    )
+    
+    assert response.status_code == 403
+    assert "Access denied" in response.json()["detail"]

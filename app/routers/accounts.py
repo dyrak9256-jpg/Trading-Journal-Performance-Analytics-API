@@ -1,6 +1,8 @@
+# app/routers/accounts.py
 import logging
 from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.account import AccountCreate, AccountUpdate, AccountResponse
 from app.services.account_service import (
     create_account,

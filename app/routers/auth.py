@@ -1,6 +1,8 @@
+# app/routers/auth.py
 import logging
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.user import UserCreate, UserLogin, UserResponse, Token
 from app.services.auth_service import register_user, authenticate_user
 from app.dependencies.database import get_db

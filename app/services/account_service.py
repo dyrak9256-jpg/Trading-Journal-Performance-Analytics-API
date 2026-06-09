@@ -1,8 +1,10 @@
+# app/services/account_service.py
 import logging
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from fastapi import HTTPException, status
+
 from app.models.account import Account
 from app.models.user import User
 from app.schemas.account import AccountCreate, AccountUpdate
@@ -16,9 +18,9 @@ async def create_account(db: AsyncSession, account_data: AccountCreate, user: Us
     new_account = Account(
         user_id=user.id,
         name=account_data.name,
-        broker=account_data.broker.upper(),
+        broker=account_data.broker,
         initial_balance=account_data.initial_balance,
-        currency=account_data.currency.upper()
+        currency=account_data.currency
     )
     
     db.add(new_account)
@@ -88,7 +90,7 @@ async def get_account_by_id(db: AsyncSession, account_id: int, user: User) -> Ac
         )
     
     if account.user_id != user.id:
-        logger.warning(f"Access denied: User {user.id} attempted to access account {account_id} owned by user {account.user_id}")
+        logger.warning(f"Access denied: User {user.id} attempted to access account {account_id}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied to this account"
@@ -107,12 +109,10 @@ async def update_account(
     
     account = await get_account_by_id(db, account_id, user)
     
-    if account_data.name is not None:
-        account.name = account_data.name
-    if account_data.initial_balance is not None:
-        account.initial_balance = account_data.initial_balance
-    if account_data.currency is not None:
-        account.currency = account_data.currency.upper()
+    update_fields = account_data.model_dump(exclude_unset=True)
+    
+    for field, value in update_fields.items():
+        setattr(account, field, value)
     
     try:
         await db.commit()

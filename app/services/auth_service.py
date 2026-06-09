@@ -1,9 +1,11 @@
+# app/services/auth_service.py
 import logging
 from datetime import timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from fastapi import HTTPException, status
+
 from app.models.user import User
 from app.schemas.user import UserCreate, UserLogin, Token
 from app.utils.security import verify_password, get_password_hash, create_access_token

@@ -1,15 +1,16 @@
+# docker/docker-compose.yml
 version: '3.9'
 
 services:
   db:
     image: postgres:15-alpine
-    container_name: trading_journal_db
+    container_name: trading_journal_db_dev
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-trading_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trading_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-trading_journal}
+      POSTGRES_DB: ${POSTGRES_DB:-trading_journal_dev}
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - pg_data_dev:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
@@ -18,31 +19,34 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - trading_network
+      - trading_network_dev
 
-  web:
+  api:
     build:
       context: ..
       dockerfile: docker/app.Dockerfile
-    container_name: trading_journal_api
+    container_name: trading_journal_api_dev
+    env_file:
+      - ../.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-trading_user}:${POSTGRES_PASSWORD:-trading_pass}@db:5432/${POSTGRES_DB:-trading_journal}
-      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
-      ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      - ENVIRONMENT=development
+      - DEBUG=True
     ports:
       - "8000:8000"
+    volumes:
+      - ../app:/app/app
+      - ../migrations:/app/migrations
+      - ../alembic.ini:/app/alembic.ini
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - ..:/app
     networks:
-      - trading_network
+      - trading_network_dev
 
 volumes:
-  pg_data:
+  pg_data_dev:
 
 networks:
-  trading_network:
+  trading_network_dev:
     driver: bridge

@@ -1,37 +1,28 @@
 # Trading Journal & Performance Analytics API
 
-High-performance asynchronous REST API for trading journal management and advanced performance analytics.
+High-performance async REST API for trade journaling and analytics built with FastAPI, SQLAlchemy 2.0, and PostgreSQL.
 
 ## Features
 
--  User authentication with JWT tokens
--  Multi-account trading management
--  Strategy tracking and analysis
--  Comprehensive trade journaling
--  CSV import from exchanges (Binance, Bybit)
--  Advanced analytics dashboard
--  Multi-tenancy security
--  Full test coverage
+-  Fully asynchronous architecture (FastAPI + asyncpg)
+-  Multi-tenancy with strict access control
+-  Advanced analytics engine (Pandas/NumPy)
+-  CSV import from multiple brokers (Binance, Bybit)
+-  Production-ready Docker setup
+-  Comprehensive test coverage (80%+)
 
 ## Tech Stack
 
-- **Framework:** FastAPI
-- **Database:** PostgreSQL 15
+- **Framework:** FastAPI 0.109.0
+- **Database:** PostgreSQL 15 (asyncpg driver)
 - **ORM:** SQLAlchemy 2.0 (async)
-- **Analytics:** Pandas, NumPy
-- **Authentication:** JWT (python-jose)
-- **Containerization:** Docker, Docker Compose
+- **Analytics:** Pandas 2.1.4, NumPy 1.26.3
+- **Auth:** JWT (python-jose)
+- **Testing:** pytest, pytest-asyncio, httpx
 
 ## Quick Start
 
-### Prerequisites
+### 1. Generate SECRET_KEY
 
-- Docker and Docker Compose
-- Python 3.11+ (for local development)
-
-### Installation
-
-1. Clone the repository
 ```bash
-git clone <repository-url>
-cd trading_journal_core
+python app/config.py

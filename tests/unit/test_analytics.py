@@ -1,76 +1,61 @@
+# tests/unit/test_analytics.py
 import pytest
 from decimal import Decimal
-from datetime import datetime
-import pandas as pd
-import numpy as np
+from datetime import datetime, timedelta
+from app.services.analytics_engine import _compute_analytics
 
 
-def test_win_rate_calculation():
+def test_empty_trades_analytics():
+    from app.services.analytics_engine import _empty_analytics_summary
+    
+    result = _empty_analytics_summary()
+    
+    assert result.total_trades == 0
+    assert result.win_rate == 0.0
+    assert result.profit_factor == 0.0
+    assert result.total_net_pnl == Decimal("0.0000")
+
+
+def test_analytics_calculations():
+    class MockTrade:
+        def __init__(self, net_pnl, entry_at, exit_at):
+            self.net_pnl = Decimal(str(net_pnl))
+            self.entry_at = entry_at
+            self.exit_at = exit_at
+    
+    now = datetime.utcnow()
     trades = [
-        {"net_pnl": 100},
-        {"net_pnl": -50},
-        {"net_pnl": 75},
-        {"net_pnl": -25}
+        MockTrade(100, now, now + timedelta(hours=1)),
+        MockTrade(-50, now + timedelta(hours=2), now + timedelta(hours=3)),
+        MockTrade(75, now + timedelta(hours=4), now + timedelta(hours=5)),
+        MockTrade(-25, now + timedelta(hours=6), now + timedelta(hours=7)),
     ]
-    df = pd.DataFrame(trades)
     
-    winning_trades = (df["net_pnl"] > 0).sum()
-    total_trades = len(df)
-    win_rate = (winning_trades / total_trades) * 100
+    result = _compute_analytics(trades, 10000.0)
     
-    assert win_rate == 50.0
+    assert result.total_trades == 4
+    assert result.win_rate == 50.0
+    assert result.total_net_pnl == Decimal("100.0000")
+    assert result.avg_win == Decimal("87.5000")
+    assert result.avg_loss == Decimal("37.5000")
+    assert result.max_win_streak == 1
+    assert result.max_loss_streak == 1
 
 
-def test_profit_factor_calculation():
+def test_analytics_profit_factor_no_losses():
+    class MockTrade:
+        def __init__(self, net_pnl, entry_at, exit_at):
+            self.net_pnl = Decimal(str(net_pnl))
+            self.entry_at = entry_at
+            self.exit_at = exit_at
+    
+    now = datetime.utcnow()
     trades = [
-        {"net_pnl": 100},
-        {"net_pnl": 150},
-        {"net_pnl": -50},
-        {"net_pnl": -30}
+        MockTrade(100, now, now + timedelta(hours=1)),
+        MockTrade(200, now + timedelta(hours=2), now + timedelta(hours=3)),
     ]
-    df = pd.DataFrame(trades)
     
-    total_profit = df[df["net_pnl"] > 0]["net_pnl"].sum()
-    total_loss = abs(df[df["net_pnl"] < 0]["net_pnl"].sum())
-    profit_factor = total_profit / total_loss
+    result = _compute_analytics(trades, 10000.0)
     
-    assert profit_factor == pytest.approx(3.125, 0.01)
-
-
-def test_max_drawdown_calculation():
-    initial_balance = 10000
-    trades = [
-        {"net_pnl": 500},
-        {"net_pnl": -300},
-        {"net_pnl": -400},
-        {"net_pnl": 200}
-    ]
-    df = pd.DataFrame(trades)
-    
-    df["cumulative_pnl"] = df["net_pnl"].cumsum()
-    df["equity"] = initial_balance + df["cumulative_pnl"]
-    df["peak"] = df["equity"].cummax()
-    df["drawdown"] = (df["peak"] - df["equity"]) / df["peak"] * 100
-    
-    max_drawdown = df["drawdown"].max()
-    
-    assert max_drawdown > 0
-    assert max_drawdown < 10
-
-
-def test_streak_calculation():
-    trades = [
-        {"net_pnl": 100},
-        {"net_pnl": 50},
-        {"net_pnl": 75},
-        {"net_pnl": -30},
-        {"net_pnl": -20}
-    ]
-    df = pd.DataFrame(trades)
-    df["is_win"] = df["net_pnl"] > 0
-    df["win_streak"] = (df["is_win"] != df["is_win"].shift()).cumsum()
-    
-    win_streaks = df[df["is_win"]].groupby("win_streak").size()
-    max_win_streak = int(win_streaks.max())
-    
-    assert max_win_streak == 3
+    assert result.win_rate == 100.0
+    assert result.profit_factor == 300.0

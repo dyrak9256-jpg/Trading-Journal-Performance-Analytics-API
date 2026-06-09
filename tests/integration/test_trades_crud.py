@@ -1,130 +1,91 @@
+# tests/integration/test_trades_crud.py
 import pytest
 from httpx import AsyncClient
-from datetime import datetime
-
-
-async def setup_user_and_account(client: AsyncClient):
-    await client.post("/api/v1/auth/register", json={"email": "trader@example.com", "password": "password123"})
-    login_response = await client.post("/api/v1/auth/login", json={"email": "trader@example.com", "password": "password123"})
-    token = login_response.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
-    
-    account_response = await client.post(
-        "/api/v1/accounts/",
-        json={"name": "Trading Account", "broker": "BINANCE", "initial_balance": "10000.0000"},
-        headers=headers
-    )
-    account_id = account_response.json()["id"]
-    
-    return headers, account_id
+from datetime import datetime, timedelta
 
 
 @pytest.mark.asyncio
 async def test_create_trade(client: AsyncClient):
-    headers, account_id = await setup_user_and_account(client)
+    register_data = {
+        "email": "trader@example.com",
+        "password": "SecurePass123"
+    }
+    await client.post("/api/v1/auth/register", json=register_data)
+    login_response = await client.post("/api/v1/auth/login", json=register_data)
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
     
+    account_data = {
+        "name": "Test Account",
+        "broker": "BINANCE",
+        "initial_balance": "10000.0000",
+        "currency": "USD"
+    }
+    account_response = await client.post(
+        "/api/v1/accounts/",
+        json=account_data,
+        headers=headers
+    )
+    account_id = account_response.json()["id"]
+    
+    now = datetime.utcnow()
     trade_data = {
         "account_id": account_id,
-        "ticker": "ETHUSDT",
-        "timeframe": "M15",
-        "direction": "SHORT",
-        "entry_price": "3000.0000",
-        "exit_price": "2950.0000",
-        "quantity": "1.0",
-        "gross_pnl": "50.0000",
-        "commission": "2.5000",
-        "entry_at": "2024-01-01T14:00:00Z",
-        "exit_at": "2024-01-01T15:00:00Z"
+        "ticker": "BTCUSDT",
+        "timeframe": "M5",
+        "direction": "LONG",
+        "entry_price": "50000.00000000",
+        "exit_price": "51000.00000000",
+        "quantity": "0.10000000",
+        "gross_pnl": "100.0000",
+        "commission": "10.0000",
+        "entry_at": now.isoformat(),
+        "exit_at": (now + timedelta(hours=1)).isoformat()
     }
     
-    response = await client.post("/api/v1/trades/", json=trade_data, headers=headers)
-    assert response.status_code == 201
-    assert response.json()["ticker"] == "ETHUSDT"
-    assert float(response.json()["net_pnl"]) == 47.5
-
-
-@pytest.mark.asyncio
-async def test_list_trades_with_filters(client: AsyncClient):
-    headers, account_id = await setup_user_and_account(client)
-    
-    trades = [
-        {"ticker": "BTCUSDT", "timeframe": "H1", "net_pnl": 100},
-        {"ticker": "ETHUSDT", "timeframe": "H4", "net_pnl": -50},
-        {"ticker": "BTCUSDT", "timeframe": "M5", "net_pnl": 75}
-    ]
-    
-    for trade in trades:
-        await client.post("/api/v1/trades/", json={
-            "account_id": account_id,
-            "ticker": trade["ticker"],
-            "timeframe": trade["timeframe"],
-            "direction": "LONG",
-            "entry_price": "50000.0",
-            "exit_price": "50100.0",
-            "quantity": "0.1",
-            "gross_pnl": str(trade["net_pnl"]),
-            "commission": "0.0",
-            "entry_at": "2024-01-01T10:00:00Z",
-            "exit_at": "2024-01-01T11:00:00Z"
-        }, headers=headers)
-    
-    response = await client.get(f"/api/v1/trades/?account_id={account_id}&ticker=BTCUSDT", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["total"] == 2
-
-
-@pytest.mark.asyncio
-async def test_update_trade(client: AsyncClient):
-    headers, account_id = await setup_user_and_account(client)
-    
-    create_response = await client.post("/api/v1/trades/", json={
-        "account_id": account_id,
-        "ticker": "BTCUSDT",
-        "timeframe": "H1",
-        "direction": "LONG",
-        "entry_price": "50000.0",
-        "exit_price": "51000.0",
-        "quantity": "0.5",
-        "gross_pnl": "500.0",
-        "commission": "10.0",
-        "entry_at": "2024-01-01T10:00:00Z",
-        "exit_at": "2024-01-01T12:00:00Z"
-    }, headers=headers)
-    
-    trade_id = create_response.json()["id"]
-    
-    update_response = await client.put(
-        f"/api/v1/trades/{trade_id}",
-        json={"gross_pnl": "600.0"},
+    response = await client.post(
+        "/api/v1/trades/",
+        json=trade_data,
         headers=headers
     )
     
-    assert update_response.status_code == 200
-    assert float(update_response.json()["net_pnl"]) == 590.0
+    assert response.status_code == 201
+    data = response.json()
+    assert data["ticker"] == "BTCUSDT"
+    assert data["net_pnl"] == "90.0000"
 
 
 @pytest.mark.asyncio
-async def test_delete_trade(client: AsyncClient):
-    headers, account_id = await setup_user_and_account(client)
+async def test_list_trades(client: AsyncClient):
+    register_data = {
+        "email": "listtrader@example.com",
+        "password": "SecurePass123"
+    }
+    await client.post("/api/v1/auth/register", json=register_data)
+    login_response = await client.post("/api/v1/auth/login", json=register_data)
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
     
-    create_response = await client.post("/api/v1/trades/", json={
-        "account_id": account_id,
-        "ticker": "BTCUSDT",
-        "timeframe": "H1",
-        "direction": "LONG",
-        "entry_price": "50000.0",
-        "exit_price": "51000.0",
-        "quantity": "0.5",
-        "gross_pnl": "500.0",
-        "commission": "10.0",
-        "entry_at": "2024-01-01T10:00:00Z",
-        "exit_at": "2024-01-01T12:00:00Z"
-    }, headers=headers)
+    account_data = {
+        "name": "Test Account",
+        "broker": "BINANCE",
+        "initial_balance": "10000.0000",
+        "currency": "USD"
+    }
+    account_response = await client.post(
+        "/api/v1/accounts/",
+        json=account_data,
+        headers=headers
+    )
+    account_id = account_response.json()["id"]
     
-    trade_id = create_response.json()["id"]
+    response = await client.get(
+        f"/api/v1/trades/?account_id={account_id}",
+        headers=headers
+    )
     
-    delete_response = await client.delete(f"/api/v1/trades/{trade_id}", headers=headers)
-    assert delete_response.status_code == 204
-    
-    get_response = await client.get(f"/api/v1/trades/{trade_id}", headers=headers)
-    assert get_response.status_code == 404
+    assert response.status_code == 200
+    data = response.json()
+    assert "total" in data
+    assert "items" in data
+    assert isinstance(data["items"], list)

@@ -1,0 +1,16 @@
+# app/dependencies/.gitignore
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+dist/
+build/
+*.db
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/

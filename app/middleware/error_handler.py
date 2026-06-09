@@ -1,3 +1,4 @@
+# app/middleware/error_handler.py
 import logging
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
@@ -11,7 +12,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     logger.error(f"Validation error on {request.url.path}: {exc.errors()}")
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content={"detail": exc.errors()}
+        content={
+            "detail": exc.errors(),
+            "body": exc.body
+        }
     )
 
 
@@ -24,7 +28,7 @@ async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
 
 
 async def generic_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unexpected error on {request.url.path}: {str(exc)}")
+    logger.error(f"Unexpected error on {request.url.path}: {str(exc)}", exc_info=True)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "Internal server error"}

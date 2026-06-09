@@ -1,3 +1,4 @@
+# app/schemas/analytics.py
 from pydantic import BaseModel
 from decimal import Decimal
 

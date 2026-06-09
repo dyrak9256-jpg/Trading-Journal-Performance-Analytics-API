@@ -1,9 +1,11 @@
+# app/dependencies/auth.py
 import logging
 from datetime import datetime
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+
 from app.models.user import User
 from app.utils.security import decode_access_token
 from app.dependencies.database import get_db

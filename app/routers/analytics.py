@@ -1,6 +1,8 @@
+# app/routers/analytics.py
 import logging
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.analytics import AnalyticsSummary
 from app.services.analytics_engine import calculate_analytics
 from app.dependencies.database import get_db

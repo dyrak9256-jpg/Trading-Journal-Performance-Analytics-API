@@ -1,6 +1,8 @@
+# app/routers/trades.py
 import logging
 from fastapi import APIRouter, Depends, status, UploadFile, File, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.trade import (
     TradeCreate,
     TradeUpdate,
@@ -98,7 +100,7 @@ async def upload_trades_csv(
     logger.info(f"CSV upload request: account_id={account_id}, broker={broker}, filename={file.filename}")
     
     file_bytes = await file.read()
-    trades_data = ParserFactory.parse(file_bytes, broker)
+    trades_data = await ParserFactory.parse(file_bytes, broker)
     count = await bulk_create_trades(db, trades_data, account_id, current_user)
     
     return {"message": f"Successfully imported {count} trades", "imported_count": count}

@@ -1,8 +1,10 @@
+# app/services/strategy_service.py
 import logging
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from fastapi import HTTPException, status
+
 from app.models.strategy import Strategy
 from app.models.user import User
 from app.schemas.strategy import StrategyCreate, StrategyUpdate
@@ -86,7 +88,7 @@ async def get_strategy_by_id(db: AsyncSession, strategy_id: int, user: User) -> 
         )
     
     if strategy.user_id != user.id:
-        logger.warning(f"Access denied: User {user.id} attempted to access strategy {strategy_id} owned by user {strategy.user_id}")
+        logger.warning(f"Access denied: User {user.id} attempted to access strategy {strategy_id}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied to this strategy"
@@ -105,10 +107,10 @@ async def update_strategy(
     
     strategy = await get_strategy_by_id(db, strategy_id, user)
     
-    if strategy_data.name is not None:
-        strategy.name = strategy_data.name
-    if strategy_data.description is not None:
-        strategy.description = strategy_data.description
+    update_fields = strategy_data.model_dump(exclude_unset=True)
+    
+    for field, value in update_fields.items():
+        setattr(strategy, field, value)
     
     try:
         await db.commit()

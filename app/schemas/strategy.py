@@ -1,10 +1,15 @@
+# app/schemas/strategy.py
 from pydantic import BaseModel, Field
 from datetime import datetime
 
 
-class StrategyCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=150)
+class StrategyBase(BaseModel):
+    name: str = Field(..., min_length=1, max_length=150)
     description: str | None = None
+
+
+class StrategyCreate(StrategyBase):
+    pass
 
 
 class StrategyUpdate(BaseModel):
@@ -12,11 +17,9 @@ class StrategyUpdate(BaseModel):
     description: str | None = None
 
 
-class StrategyResponse(BaseModel):
+class StrategyResponse(StrategyBase):
     id: int
     user_id: int
-    name: str
-    description: str | None
     created_at: datetime
     updated_at: datetime
 
