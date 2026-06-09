@@ -7,10 +7,10 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from sqlalchemy.pool import NullPool
 
 from app.main import app
-from app.database import Base, get_async_session
+from app.database import Base
 from app.dependencies.database import get_db
-from app.config import settings
-from app.utils.security import create_access_token
+from app.utils.security import create_access_token, get_password_hash
+from app.models.user import User
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -33,6 +33,9 @@ async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
     async with TestSessionLocal() as session:
         try:
             yield session
+        except Exception as e:
+            await session.rollback()
+            raise
         finally:
             await session.close()
 
@@ -66,8 +69,20 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
 
 
 @pytest.fixture
-def valid_token() -> str:
-    return create_access_token(data={"sub": "test@example.com"})
+async def test_user(db_session: AsyncSession) -> User:
+    user = User(
+        email="test@example.com",
+        hashed_password=get_password_hash("TestPassword123")
+    )
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+    return user
+
+
+@pytest.fixture
+def valid_token(test_user: User) -> str:
+    return create_access_token(data={"sub": test_user.email})
 
 
 @pytest.fixture

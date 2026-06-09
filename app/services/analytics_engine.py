@@ -104,7 +104,12 @@ def _compute_analytics(trades: list, initial_balance: float) -> AnalyticsSummary
     positive_days = int((daily_pnl > 0).sum())
     negative_days = int((daily_pnl < 0).sum())
     
-    df["entry_at_utc"] = pd.to_datetime(df["entry_at"]).dt.tz_localize(None).dt.tz_localize('UTC')
+    df_entry = pd.to_datetime(df["entry_at"])
+    if df_entry.dt.tz is None:
+        df["entry_at_utc"] = df_entry.dt.tz_localize('UTC')
+    else:
+        df["entry_at_utc"] = df_entry.dt.tz_convert('UTC')
+    
     df["hour"] = df["entry_at_utc"].dt.hour
     df["session"] = pd.cut(
         df["hour"],
