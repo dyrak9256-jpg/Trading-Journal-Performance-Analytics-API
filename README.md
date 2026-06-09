@@ -1,35 +1,37 @@
 # Trading Journal & Performance Analytics API
 
-Асинхронный REST API на фреймворке **FastAPI** для ведения журнала сделок и глубокого анализа торговой производительности. Проект разработан с учетом требований к архитектуре современных бэкенд-систем, оптимизирован для обработки больших массивов данных и полностью докеризирован.
+High-performance asynchronous REST API for trading journal management and advanced performance analytics.
 
-## 🚀 Ключевой функционал
+## Features
 
-- **Асинхронный бэкэнд:** Высокая производительность благодаря `FastAPI` и асинхронному движку ORM `SQLAlchemy` (`asyncpg`).
-- **Управление сделками (CRUD):** Возможность ручного добавления, удаления и просмотра истории торгов с поддержкой пагинации.
-- **Bulk Import (Парсинг CSV):** Загрузка и потоковая обработка логов торговых сессий (экспорт из MT4/MT5/Бирж) "на лету" с помощью `Pandas`.
-- **Аналитический движок:** Расчет профессиональных метрик трейдера (*Win Rate, Profit Factor, Max Drawdown*) с использованием `NumPy` и `Pandas`.
-- **Надежность:** Бизнес-логика и математические формулы полностью покрыты модульными и интеграционными тестами в `Pytest`.
-- **DevOps-ready:** Быстрое развертывание всей инфраструктуры (API + PostgreSQL) через `Docker Compose`.
+-  User authentication with JWT tokens
+-  Multi-account trading management
+-  Strategy tracking and analysis
+-  Comprehensive trade journaling
+-  CSV import from exchanges (Binance, Bybit)
+-  Advanced analytics dashboard
+-  Multi-tenancy security
+-  Full test coverage
 
-## 🛠 Стек технологий
+## Tech Stack
 
-- **Язык:** Python 3.11
-- **Фреймворк:** FastAPI (Uvicorn)
-- **Валидация:** Pydantic v2
-- **База данных:** PostgreSQL
-- **ORM:** SQLAlchemy 2.0 (Async)
-- **Анализ данных:** Pandas, NumPy
-- **Тестирование:** Pytest, HTTPX
-- **Контейнеризация:** Docker, Docker Compose
+- **Framework:** FastAPI
+- **Database:** PostgreSQL 15
+- **ORM:** SQLAlchemy 2.0 (async)
+- **Analytics:** Pandas, NumPy
+- **Authentication:** JWT (python-jose)
+- **Containerization:** Docker, Docker Compose
 
-## 📐 Архитектура проекта
+## Quick Start
 
-Проект спроектирован по принципу слоеной архитектуры (Layered Architecture):
+### Prerequisites
 
-```text
-app/
-├── models/      # Сущности базы данных (SQLAlchemy)
-├── schemas/     # Схемы валидации ввода-вывода (Pydantic)
-├── routers/     # Маршрутизация и HTTP-хэндлеры (FastAPI)
-├── services/    # Модули бизнес-логики и аналитики (Pandas/NumPy)
-└── database.py  # Управление асинхронными сессиями БД
+- Docker and Docker Compose
+- Python 3.11+ (for local development)
+
+### Installation
+
+1. Clone the repository
+```bash
+git clone <repository-url>
+cd trading_journal_core
