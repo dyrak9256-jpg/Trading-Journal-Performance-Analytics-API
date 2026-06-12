@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 11-Jun-2026 at 22:00:21 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.2.0</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</td>
+        </tr>
+      </tbody>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left">&lt;</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">&gt;</div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">18 tests took 00:00:08.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" >
+            <span class="passed">18 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled>
+            <span class="rerun">0 Reruns</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="retried" disabled>
+            <span class="retried">0 Retried,</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.11.9&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.26200-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;7.4.4&#34;, &#34;pluggy&#34;: &#34;1.6.0&#34;}, &#34;Plugins&#34;: {&#34;anyio&#34;: &#34;4.13.0&#34;, &#34;asyncio&#34;: &#34;0.23.3&#34;, &#34;cov&#34;: &#34;7.1.0&#34;, &#34;html&#34;: &#34;4.2.0&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;}}, &#34;tests&#34;: {&#34;tests/integration/test_auth_flow.py::test_register_user&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_auth_flow.py::test_register_user&#34;, &#34;duration&#34;: &#34;406 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_auth_flow.py::test_register_user&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;406 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:14,438 - asyncio - DEBUG - Using proactor: IocpProactor\n2026-06-11 22:00:14,440 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:14,533 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:14,543 - app.routers.auth - INFO - Registration request for email: newuser@example.com\n2026-06-11 22:00:14,543 - app.services.auth_service - INFO - Attempting to register user: newuser@example.com\n2026-06-11 22:00:14,823 - app.services.auth_service - INFO - User registered successfully: newuser@example.com (ID: 1)\n2026-06-11 22:00:14,824 - app.middleware.logging - INFO - Request completed: 201 - 0.2909s\n2026-06-11 22:00:14,825 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: newuser@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: newuser@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: newuser@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2909s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:14,839 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_auth_flow.py::test_register_duplicate_email&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_auth_flow.py::test_register_duplicate_email&#34;, &#34;duration&#34;: &#34;333 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_auth_flow.py::test_register_duplicate_email&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;333 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:14,847 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:14,898 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:14,900 - app.routers.auth - INFO - Registration request for email: duplicate@example.com\n2026-06-11 22:00:14,900 - app.services.auth_service - INFO - Attempting to register user: duplicate@example.com\n2026-06-11 22:00:15,152 - app.services.auth_service - INFO - User registered successfully: duplicate@example.com (ID: 1)\n2026-06-11 22:00:15,152 - app.middleware.logging - INFO - Request completed: 201 - 0.2541s\n2026-06-11 22:00:15,153 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:15,154 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:15,157 - app.routers.auth - INFO - Registration request for email: duplicate@example.com\n2026-06-11 22:00:15,157 - app.services.auth_service - INFO - Attempting to register user: duplicate@example.com\n2026-06-11 22:00:15,163 - app.services.auth_service - WARNING - Registration failed: Email duplicate@example.com already exists\n2026-06-11 22:00:15,163 - app.middleware.logging - INFO - Request completed: 400 - 0.0090s\n2026-06-11 22:00:15,164 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 400 Bad Request&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: duplicate@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: duplicate@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: duplicate@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2541s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: duplicate@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: duplicate@example.com\nWARNING  app.services.auth_service:auth_service.py:24 Registration failed: Email duplicate@example.com already exists\nINFO     app.middleware.logging:logging.py:29 Request completed: 400 - 0.0090s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 400 Bad Request&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:15,177 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_auth_flow.py::test_login_success&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_auth_flow.py::test_login_success&#34;, &#34;duration&#34;: &#34;577 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_auth_flow.py::test_login_success&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;577 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:15,180 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:15,231 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:15,233 - app.routers.auth - INFO - Registration request for email: logintest@example.com\n2026-06-11 22:00:15,234 - app.services.auth_service - INFO - Attempting to register user: logintest@example.com\n2026-06-11 22:00:15,486 - app.services.auth_service - INFO - User registered successfully: logintest@example.com (ID: 1)\n2026-06-11 22:00:15,486 - app.middleware.logging - INFO - Request completed: 201 - 0.2543s\n2026-06-11 22:00:15,487 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:15,488 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:15,490 - app.routers.auth - INFO - Login request for email: logintest@example.com\n2026-06-11 22:00:15,490 - app.services.auth_service - INFO - Login attempt for user: logintest@example.com\n2026-06-11 22:00:15,739 - app.services.auth_service - INFO - User logged in successfully: logintest@example.com\n2026-06-11 22:00:15,739 - app.middleware.logging - INFO - Request completed: 200 - 0.2511s\n2026-06-11 22:00:15,740 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: logintest@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: logintest@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: logintest@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2543s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: logintest@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: logintest@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: logintest@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2511s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:15,756 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_auth_flow.py::test_login_invalid_credentials&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_auth_flow.py::test_login_invalid_credentials&#34;, &#34;duration&#34;: &#34;73 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_auth_flow.py::test_login_invalid_credentials&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;73 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:15,761 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:15,814 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:15,816 - app.routers.auth - INFO - Login request for email: nonexistent@example.com\n2026-06-11 22:00:15,816 - app.services.auth_service - INFO - Login attempt for user: nonexistent@example.com\n2026-06-11 22:00:15,818 - app.services.auth_service - WARNING - Failed login attempt for: nonexistent@example.com\n2026-06-11 22:00:15,819 - app.middleware.logging - INFO - Request completed: 401 - 0.0050s\n2026-06-11 22:00:15,820 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: nonexistent@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: nonexistent@example.com\nWARNING  app.services.auth_service:auth_service.py:71 Failed login attempt for: nonexistent@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 401 - 0.0050s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:15,833 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_auth_flow.py::test_get_current_user&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_auth_flow.py::test_get_current_user&#34;, &#34;duration&#34;: &#34;583 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_auth_flow.py::test_get_current_user&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;583 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:15,837 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:15,890 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:15,892 - app.routers.auth - INFO - Registration request for email: currentuser@example.com\n2026-06-11 22:00:15,893 - app.services.auth_service - INFO - Attempting to register user: currentuser@example.com\n2026-06-11 22:00:16,146 - app.services.auth_service - INFO - User registered successfully: currentuser@example.com (ID: 1)\n2026-06-11 22:00:16,146 - app.middleware.logging - INFO - Request completed: 201 - 0.2566s\n2026-06-11 22:00:16,147 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:16,148 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:16,149 - app.routers.auth - INFO - Login request for email: currentuser@example.com\n2026-06-11 22:00:16,150 - app.services.auth_service - INFO - Login attempt for user: currentuser@example.com\n2026-06-11 22:00:16,392 - app.services.auth_service - INFO - User logged in successfully: currentuser@example.com\n2026-06-11 22:00:16,393 - app.middleware.logging - INFO - Request completed: 200 - 0.2449s\n2026-06-11 22:00:16,394 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:16,396 - app.middleware.logging - INFO - Request started: GET /api/v1/auth/me\n2026-06-11 22:00:16,403 - app.dependencies.auth - DEBUG - User authenticated: currentuser@example.com\n2026-06-11 22:00:16,405 - app.routers.auth - DEBUG - Fetching user info for: currentuser@example.com\n2026-06-11 22:00:16,406 - app.middleware.logging - INFO - Request completed: 200 - 0.0093s\n2026-06-11 22:00:16,407 - httpx - INFO - HTTP Request: GET http://test/api/v1/auth/me &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: currentuser@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: currentuser@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: currentuser@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2566s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: currentuser@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: currentuser@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: currentuser@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2449s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: GET /api/v1/auth/me\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: currentuser@example.com\nDEBUG    app.routers.auth:auth.py:31 Fetching user info for: currentuser@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.0093s\nINFO     httpx:_client.py:1758 HTTP Request: GET http://test/api/v1/auth/me &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:16,418 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_account&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_account&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_account&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:16,421 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:16,478 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:16,481 - app.routers.auth - INFO - Registration request for email: user1@example.com\n2026-06-11 22:00:16,482 - app.services.auth_service - INFO - Attempting to register user: user1@example.com\n2026-06-11 22:00:16,740 - app.services.auth_service - INFO - User registered successfully: user1@example.com (ID: 1)\n2026-06-11 22:00:16,741 - app.middleware.logging - INFO - Request completed: 201 - 0.2630s\n2026-06-11 22:00:16,742 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:16,742 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:16,744 - app.routers.auth - INFO - Registration request for email: user2@example.com\n2026-06-11 22:00:16,744 - app.services.auth_service - INFO - Attempting to register user: user2@example.com\n2026-06-11 22:00:16,992 - app.services.auth_service - INFO - User registered successfully: user2@example.com (ID: 2)\n2026-06-11 22:00:16,992 - app.middleware.logging - INFO - Request completed: 201 - 0.2496s\n2026-06-11 22:00:16,993 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:16,994 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:16,995 - app.routers.auth - INFO - Login request for email: user1@example.com\n2026-06-11 22:00:16,995 - app.services.auth_service - INFO - Login attempt for user: user1@example.com\n2026-06-11 22:00:17,239 - app.services.auth_service - INFO - User logged in successfully: user1@example.com\n2026-06-11 22:00:17,240 - app.middleware.logging - INFO - Request completed: 200 - 0.2462s\n2026-06-11 22:00:17,242 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:17,242 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:17,244 - app.routers.auth - INFO - Login request for email: user2@example.com\n2026-06-11 22:00:17,244 - app.services.auth_service - INFO - Login attempt for user: user2@example.com\n2026-06-11 22:00:17,520 - app.services.auth_service - INFO - User logged in successfully: user2@example.com\n2026-06-11 22:00:17,521 - app.middleware.logging - INFO - Request completed: 200 - 0.2794s\n2026-06-11 22:00:17,523 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:17,524 - app.middleware.logging - INFO - Request started: POST /api/v1/accounts/\n2026-06-11 22:00:17,535 - app.dependencies.auth - DEBUG - User authenticated: user1@example.com\n2026-06-11 22:00:17,536 - app.services.account_service - INFO - Creating account for user 1: User1 Account\n2026-06-11 22:00:17,546 - app.services.account_service - INFO - Account created: ID 1, User 1\n2026-06-11 22:00:17,547 - app.middleware.logging - INFO - Request completed: 201 - 0.0227s\n2026-06-11 22:00:17,548 - httpx - INFO - HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:17,549 - app.middleware.logging - INFO - Request started: GET /api/v1/accounts/1\n2026-06-11 22:00:17,559 - app.dependencies.auth - DEBUG - User authenticated: user2@example.com\n2026-06-11 22:00:17,560 - app.services.account_service - DEBUG - Fetching account 1 for user 2\n2026-06-11 22:00:17,564 - app.services.account_service - WARNING - Access denied: User 2 attempted to access account 1\n2026-06-11 22:00:17,565 - app.middleware.logging - INFO - Request completed: 403 - 0.0157s\n2026-06-11 22:00:17,567 - httpx - INFO - HTTP Request: GET http://test/api/v1/accounts/1 &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: user1@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: user1@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: user1@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2630s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: user2@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: user2@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: user2@example.com (ID: 2)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2496s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: user1@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: user1@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: user1@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2462s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: user2@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: user2@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: user2@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2794s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/accounts/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: user1@example.com\nINFO     app.services.account_service:account_service.py:16 Creating account for user 1: User1 Account\nINFO     app.services.account_service:account_service.py:46 Account created: ID 1, User 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0227s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: GET /api/v1/accounts/1\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: user2@example.com\nDEBUG    app.services.account_service:account_service.py:73 Fetching account 1 for user 2\nWARNING  app.services.account_service:account_service.py:93 Access denied: User 2 attempted to access account 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 403 - 0.0157s\nINFO     httpx:_client.py:1758 HTTP Request: GET http://test/api/v1/accounts/1 &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:17,621 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_trades&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_trades&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_multi_tenancy.py::test_user_cannot_access_other_user_trades&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:17,646 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:17,735 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:17,738 - app.routers.auth - INFO - Registration request for email: tradeuser1@example.com\n2026-06-11 22:00:17,738 - app.services.auth_service - INFO - Attempting to register user: tradeuser1@example.com\n2026-06-11 22:00:17,992 - app.services.auth_service - INFO - User registered successfully: tradeuser1@example.com (ID: 1)\n2026-06-11 22:00:17,992 - app.middleware.logging - INFO - Request completed: 201 - 0.2572s\n2026-06-11 22:00:17,993 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:17,994 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:17,995 - app.routers.auth - INFO - Registration request for email: tradeuser2@example.com\n2026-06-11 22:00:17,996 - app.services.auth_service - INFO - Attempting to register user: tradeuser2@example.com\n2026-06-11 22:00:18,242 - app.services.auth_service - INFO - User registered successfully: tradeuser2@example.com (ID: 2)\n2026-06-11 22:00:18,242 - app.middleware.logging - INFO - Request completed: 201 - 0.2481s\n2026-06-11 22:00:18,243 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:18,244 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:18,245 - app.routers.auth - INFO - Login request for email: tradeuser1@example.com\n2026-06-11 22:00:18,245 - app.services.auth_service - INFO - Login attempt for user: tradeuser1@example.com\n2026-06-11 22:00:18,489 - app.services.auth_service - INFO - User logged in successfully: tradeuser1@example.com\n2026-06-11 22:00:18,490 - app.middleware.logging - INFO - Request completed: 200 - 0.2454s\n2026-06-11 22:00:18,491 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:18,492 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:18,493 - app.routers.auth - INFO - Login request for email: tradeuser2@example.com\n2026-06-11 22:00:18,493 - app.services.auth_service - INFO - Login attempt for user: tradeuser2@example.com\n2026-06-11 22:00:18,736 - app.services.auth_service - INFO - User logged in successfully: tradeuser2@example.com\n2026-06-11 22:00:18,737 - app.middleware.logging - INFO - Request completed: 200 - 0.2455s\n2026-06-11 22:00:18,738 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:18,739 - app.middleware.logging - INFO - Request started: POST /api/v1/accounts/\n2026-06-11 22:00:18,746 - app.dependencies.auth - DEBUG - User authenticated: tradeuser1@example.com\n2026-06-11 22:00:18,746 - app.services.account_service - INFO - Creating account for user 1: User1 Account\n2026-06-11 22:00:18,751 - app.services.account_service - INFO - Account created: ID 1, User 1\n2026-06-11 22:00:18,751 - app.middleware.logging - INFO - Request completed: 201 - 0.0120s\n2026-06-11 22:00:18,752 - httpx - INFO - HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:18,753 - app.middleware.logging - INFO - Request started: POST /api/v1/trades/\n2026-06-11 22:00:18,761 - app.dependencies.auth - DEBUG - User authenticated: tradeuser1@example.com\n2026-06-11 22:00:18,761 - app.services.trade_service - INFO - Creating trade for account 1, user 1\n2026-06-11 22:00:18,775 - app.services.trade_service - INFO - Trade created: ID 1, Ticker BTCUSDT, Net PnL 90.0000\n2026-06-11 22:00:18,776 - app.middleware.logging - INFO - Request completed: 201 - 0.0230s\n2026-06-11 22:00:18,777 - httpx - INFO - HTTP Request: POST http://test/api/v1/trades/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:18,777 - app.middleware.logging - INFO - Request started: GET /api/v1/trades/1\n2026-06-11 22:00:18,783 - app.dependencies.auth - DEBUG - User authenticated: tradeuser2@example.com\n2026-06-11 22:00:18,783 - app.services.trade_service - DEBUG - Fetching trade 1 for user 2\n2026-06-11 22:00:18,799 - app.services.trade_service - WARNING - Access denied: User 2 attempted to access trade 1\n2026-06-11 22:00:18,800 - app.middleware.logging - INFO - Request completed: 403 - 0.0225s\n2026-06-11 22:00:18,801 - httpx - INFO - HTTP Request: GET http://test/api/v1/trades/1 &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: tradeuser1@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: tradeuser1@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: tradeuser1@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2572s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: tradeuser2@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: tradeuser2@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: tradeuser2@example.com (ID: 2)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2481s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: tradeuser1@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: tradeuser1@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: tradeuser1@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2454s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: tradeuser2@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: tradeuser2@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: tradeuser2@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2455s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/accounts/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: tradeuser1@example.com\nINFO     app.services.account_service:account_service.py:16 Creating account for user 1: User1 Account\nINFO     app.services.account_service:account_service.py:46 Account created: ID 1, User 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0120s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/trades/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: tradeuser1@example.com\nINFO     app.services.trade_service:trade_service.py:42 Creating trade for account 1, user 1\nINFO     app.services.trade_service:trade_service.py:86 Trade created: ID 1, Ticker BTCUSDT, Net PnL 90.0000\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0230s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/trades/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: GET /api/v1/trades/1\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: tradeuser2@example.com\nDEBUG    app.services.trade_service:trade_service.py:140 Fetching trade 1 for user 2\nWARNING  app.services.trade_service:trade_service.py:173 Access denied: User 2 attempted to access trade 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 403 - 0.0225s\nINFO     httpx:_client.py:1758 HTTP Request: GET http://test/api/v1/trades/1 &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:18,814 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_trades_crud.py::test_create_trade&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_trades_crud.py::test_create_trade&#34;, &#34;duration&#34;: &#34;623 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_trades_crud.py::test_create_trade&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;623 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:18,817 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:18,867 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:18,870 - app.routers.auth - INFO - Registration request for email: trader@example.com\n2026-06-11 22:00:18,870 - app.services.auth_service - INFO - Attempting to register user: trader@example.com\n2026-06-11 22:00:19,124 - app.services.auth_service - INFO - User registered successfully: trader@example.com (ID: 1)\n2026-06-11 22:00:19,124 - app.middleware.logging - INFO - Request completed: 201 - 0.2570s\n2026-06-11 22:00:19,125 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:19,126 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:19,127 - app.routers.auth - INFO - Login request for email: trader@example.com\n2026-06-11 22:00:19,127 - app.services.auth_service - INFO - Login attempt for user: trader@example.com\n2026-06-11 22:00:19,374 - app.services.auth_service - INFO - User logged in successfully: trader@example.com\n2026-06-11 22:00:19,375 - app.middleware.logging - INFO - Request completed: 200 - 0.2492s\n2026-06-11 22:00:19,376 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:19,378 - app.middleware.logging - INFO - Request started: POST /api/v1/accounts/\n2026-06-11 22:00:19,386 - app.dependencies.auth - DEBUG - User authenticated: trader@example.com\n2026-06-11 22:00:19,386 - app.services.account_service - INFO - Creating account for user 1: Test Account\n2026-06-11 22:00:19,395 - app.services.account_service - INFO - Account created: ID 1, User 1\n2026-06-11 22:00:19,396 - app.middleware.logging - INFO - Request completed: 201 - 0.0175s\n2026-06-11 22:00:19,397 - httpx - INFO - HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:19,397 - app.middleware.logging - INFO - Request started: POST /api/v1/trades/\n2026-06-11 22:00:19,407 - app.dependencies.auth - DEBUG - User authenticated: trader@example.com\n2026-06-11 22:00:19,407 - app.services.trade_service - INFO - Creating trade for account 1, user 1\n2026-06-11 22:00:19,418 - app.services.trade_service - INFO - Trade created: ID 1, Ticker BTCUSDT, Net PnL 90.0000\n2026-06-11 22:00:19,419 - app.middleware.logging - INFO - Request completed: 201 - 0.0217s\n2026-06-11 22:00:19,420 - httpx - INFO - HTTP Request: POST http://test/api/v1/trades/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: trader@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: trader@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: trader@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2570s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: trader@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: trader@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: trader@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2492s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/accounts/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: trader@example.com\nINFO     app.services.account_service:account_service.py:16 Creating account for user 1: Test Account\nINFO     app.services.account_service:account_service.py:46 Account created: ID 1, User 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0175s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/trades/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: trader@example.com\nINFO     app.services.trade_service:trade_service.py:42 Creating trade for account 1, user 1\nINFO     app.services.trade_service:trade_service.py:86 Trade created: ID 1, Ticker BTCUSDT, Net PnL 90.0000\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0217s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/trades/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:19,435 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/integration/test_trades_crud.py::test_list_trades&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/integration/test_trades_crud.py::test_list_trades&#34;, &#34;duration&#34;: &#34;609 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/integration/test_trades_crud.py::test_list_trades&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;609 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:19,444 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:19,494 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/register\n2026-06-11 22:00:19,496 - app.routers.auth - INFO - Registration request for email: listtrader@example.com\n2026-06-11 22:00:19,496 - app.services.auth_service - INFO - Attempting to register user: listtrader@example.com\n2026-06-11 22:00:19,745 - app.services.auth_service - INFO - User registered successfully: listtrader@example.com (ID: 1)\n2026-06-11 22:00:19,746 - app.middleware.logging - INFO - Request completed: 201 - 0.2525s\n2026-06-11 22:00:19,747 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:19,748 - app.middleware.logging - INFO - Request started: POST /api/v1/auth/login\n2026-06-11 22:00:19,750 - app.routers.auth - INFO - Login request for email: listtrader@example.com\n2026-06-11 22:00:19,750 - app.services.auth_service - INFO - Login attempt for user: listtrader@example.com\n2026-06-11 22:00:19,995 - app.services.auth_service - INFO - User logged in successfully: listtrader@example.com\n2026-06-11 22:00:19,996 - app.middleware.logging - INFO - Request completed: 200 - 0.2482s\n2026-06-11 22:00:19,996 - httpx - INFO - HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\n2026-06-11 22:00:19,997 - app.middleware.logging - INFO - Request started: POST /api/v1/accounts/\n2026-06-11 22:00:20,004 - app.dependencies.auth - DEBUG - User authenticated: listtrader@example.com\n2026-06-11 22:00:20,005 - app.services.account_service - INFO - Creating account for user 1: Test Account\n2026-06-11 22:00:20,010 - app.services.account_service - INFO - Account created: ID 1, User 1\n2026-06-11 22:00:20,010 - app.middleware.logging - INFO - Request completed: 201 - 0.0129s\n2026-06-11 22:00:20,011 - httpx - INFO - HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\n2026-06-11 22:00:20,012 - app.middleware.logging - INFO - Request started: GET /api/v1/trades/\n2026-06-11 22:00:20,017 - app.dependencies.auth - DEBUG - User authenticated: listtrader@example.com\n2026-06-11 22:00:20,018 - app.services.trade_service - DEBUG - Fetching trades for account 1, user 1\n2026-06-11 22:00:20,029 - app.services.trade_service - DEBUG - Found 0 trades (total: 0)\n2026-06-11 22:00:20,030 - app.middleware.logging - INFO - Request completed: 200 - 0.0181s\n2026-06-11 22:00:20,031 - httpx - INFO - HTTP Request: GET http://test/api/v1/trades/?account_id=1 &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n------------------------------ Captured log call -------------------------------\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/register\nINFO     app.routers.auth:auth.py:19 Registration request for email: listtrader@example.com\nINFO     app.services.auth_service:auth_service.py:18 Attempting to register user: listtrader@example.com\nINFO     app.services.auth_service:auth_service.py:53 User registered successfully: listtrader@example.com (ID: 1)\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.2525s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/register &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/auth/login\nINFO     app.routers.auth:auth.py:25 Login request for email: listtrader@example.com\nINFO     app.services.auth_service:auth_service.py:58 Login attempt for user: listtrader@example.com\nINFO     app.services.auth_service:auth_service.py:83 User logged in successfully: listtrader@example.com\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.2482s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: POST /api/v1/accounts/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: listtrader@example.com\nINFO     app.services.account_service:account_service.py:16 Creating account for user 1: Test Account\nINFO     app.services.account_service:account_service.py:46 Account created: ID 1, User 1\nINFO     app.middleware.logging:logging.py:29 Request completed: 201 - 0.0129s\nINFO     httpx:_client.py:1758 HTTP Request: POST http://test/api/v1/accounts/ &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.middleware.logging:logging.py:16 Request started: GET /api/v1/trades/\nDEBUG    app.dependencies.auth:auth.py:72 User authenticated: listtrader@example.com\nDEBUG    app.services.trade_service:trade_service.py:91 Fetching trades for account 1, user 1\nDEBUG    app.services.trade_service:trade_service.py:128 Found 0 trades (total: 0)\nINFO     app.middleware.logging:logging.py:29 Request completed: 200 - 0.0181s\nINFO     httpx:_client.py:1758 HTTP Request: GET http://test/api/v1/trades/?account_id=1 &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:20,051 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/unit/test_analytics.py::test_empty_trades_analytics&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_analytics.py::test_empty_trades_analytics&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_analytics.py::test_empty_trades_analytics&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_analytics.py::test_analytics_calculations&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_analytics.py::test_analytics_calculations&#34;, &#34;duration&#34;: &#34;45 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_analytics.py::test_analytics_calculations&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;45 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_analytics.py::test_analytics_profit_factor_no_losses&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_analytics.py::test_analytics_profit_factor_no_losses&#34;, &#34;duration&#34;: &#34;40 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_analytics.py::test_analytics_profit_factor_no_losses&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;40 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_parsers.py::test_binance_parser_valid_csv&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_parsers.py::test_binance_parser_valid_csv&#34;, &#34;duration&#34;: &#34;16 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_parsers.py::test_binance_parser_valid_csv&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;16 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:20,150 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:20,152 - app.services.parsers - INFO - Starting Binance CSV parsing\n2026-06-11 22:00:20,155 - app.services.parsers - DEBUG - CSV loaded successfully: 2 rows, columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;, &amp;#x27;Price&amp;#x27;, &amp;#x27;Qty&amp;#x27;, &amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Commission&amp;#x27;, &amp;#x27;Time&amp;#x27;]\n2026-06-11 22:00:20,157 - app.services.parsers - DEBUG - Processing 2 valid rows after cleanup\n2026-06-11 22:00:20,161 - app.services.parsers - INFO - Successfully parsed 1 trades from Binance CSV\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.parsers:parsers.py:33 Starting Binance CSV parsing\nDEBUG    app.services.parsers:parsers.py:37 CSV loaded successfully: 2 rows, columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;, &amp;#x27;Price&amp;#x27;, &amp;#x27;Qty&amp;#x27;, &amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Commission&amp;#x27;, &amp;#x27;Time&amp;#x27;]\nDEBUG    app.services.parsers:parsers.py:66 Processing 2 valid rows after cleanup\nINFO     app.services.parsers:parsers.py:130 Successfully parsed 1 trades from Binance CSV\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:20,164 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/unit/test_parsers.py::test_binance_parser_missing_columns&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_parsers.py::test_binance_parser_missing_columns&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_parsers.py::test_binance_parser_missing_columns&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:20,170 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:20,177 - app.services.parsers - INFO - Starting Binance CSV parsing\n2026-06-11 22:00:20,179 - app.services.parsers - DEBUG - CSV loaded successfully: 1 rows, columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;]\n2026-06-11 22:00:20,179 - app.services.parsers - ERROR - Missing required columns: [&amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Time&amp;#x27;]\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.parsers:parsers.py:33 Starting Binance CSV parsing\nDEBUG    app.services.parsers:parsers.py:37 CSV loaded successfully: 1 rows, columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;]\nERROR    app.services.parsers:parsers.py:49 Missing required columns: [&amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Time&amp;#x27;]\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:20,181 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/unit/test_parsers.py::test_binance_parser_invalid_csv&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_parsers.py::test_binance_parser_invalid_csv&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_parsers.py::test_binance_parser_invalid_csv&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stdout setup -----------------------------\n2026-06-11 22:00:20,184 - asyncio - DEBUG - Using proactor: IocpProactor\n\n------------------------------ Captured log setup ------------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor\n\n----------------------------- Captured stdout call -----------------------------\n2026-06-11 22:00:20,186 - app.services.parsers - INFO - Starting Binance CSV parsing\n2026-06-11 22:00:20,191 - app.services.parsers - DEBUG - CSV loaded successfully: 0 rows, columns: [&amp;#x27;not a valid csv&amp;#x27;]\n2026-06-11 22:00:20,192 - app.services.parsers - ERROR - Missing required columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;, &amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Time&amp;#x27;]\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.parsers:parsers.py:33 Starting Binance CSV parsing\nDEBUG    app.services.parsers:parsers.py:37 CSV loaded successfully: 0 rows, columns: [&amp;#x27;not a valid csv&amp;#x27;]\nERROR    app.services.parsers:parsers.py:49 Missing required columns: [&amp;#x27;Symbol&amp;#x27;, &amp;#x27;Side&amp;#x27;, &amp;#x27;Realized Profit&amp;#x27;, &amp;#x27;Time&amp;#x27;]\n\n--------------------------- Captured stdout teardown ---------------------------\n2026-06-11 22:00:20,195 - asyncio - DEBUG - Using proactor: IocpProactor\n\n---------------------------- Captured log teardown -----------------------------\nDEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor&#34;}], &#34;tests/unit/test_security.py::test_password_hashing&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_security.py::test_password_hashing&#34;, &#34;duration&#34;: &#34;721 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_security.py::test_password_hashing&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;721 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_security.py::test_jwt_token_creation_and_decoding&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_security.py::test_jwt_token_creation_and_decoding&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_security.py::test_jwt_token_creation_and_decoding&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_security.py::test_invalid_token_decoding&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_security.py::test_invalid_token_decoding&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_security.py::test_invalid_token_decoding&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+  </body>
+</html>

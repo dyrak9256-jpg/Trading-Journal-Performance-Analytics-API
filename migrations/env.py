@@ -8,7 +8,13 @@ from alembic import context
 
 from app.config import settings
 from app.database import Base
-from app.models import User, Account, Strategy, Trade, Tag
+
+# Явный импорт ВСЕХ моделей для Alembic
+from app.models.user import User
+from app.models.account import Account
+from app.models.strategy import Strategy
+from app.models.trade import Trade
+from app.models.tag import Tag, trade_tags
 
 config = context.config
 

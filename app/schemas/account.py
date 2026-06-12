@@ -2,12 +2,15 @@
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
 from decimal import Decimal
-
+from typing import Annotated
 
 class AccountBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     broker: str = Field(..., min_length=1, max_length=50)
-    initial_balance: Decimal = Field(..., ge=0, decimal_places=4)
+    
+    # ПРАВИЛЬНО ДЛЯ V2: Ограничения задаются через Annotated
+    initial_balance: Annotated[Decimal, Field(ge=0, decimal_places=4)]
+    
     currency: str = Field(default="USD", max_length=10)
 
     @field_validator('broker')
@@ -33,7 +36,10 @@ class AccountCreate(AccountBase):
 
 class AccountUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=100)
-    initial_balance: Decimal | None = Field(None, ge=0, decimal_places=4)
+    
+    # ПРАВИЛЬНО ДЛЯ V2: Ограничения для необязательного поля
+    initial_balance: Annotated[Decimal, Field(ge=0, decimal_places=4)] | None = None
+    
     currency: str | None = Field(None, max_length=10)
 
     @field_validator('currency')

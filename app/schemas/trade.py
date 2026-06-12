@@ -2,6 +2,12 @@
 from pydantic import BaseModel, Field, field_validator, model_validator
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
+
+Decimal8 = Annotated[Decimal, Field(decimal_places=8)]
+Decimal8Positive = Annotated[Decimal, Field(gt=0, decimal_places=8)]
+Decimal4 = Annotated[Decimal, Field(decimal_places=4)]
+Decimal4NonNegative = Annotated[Decimal, Field(ge=0, decimal_places=4)]
 
 
 class TradeBase(BaseModel):
@@ -10,13 +16,15 @@ class TradeBase(BaseModel):
     ticker: str = Field(..., min_length=1, max_length=20)
     timeframe: str = Field(..., max_length=10)
     direction: str = Field(..., max_length=10)
-    entry_price: Decimal = Field(..., gt=0, decimal_places=8)
-    exit_price: Decimal = Field(..., gt=0, decimal_places=8)
-    quantity: Decimal = Field(..., gt=0, decimal_places=8)
-    stop_loss: Decimal | None = Field(None, decimal_places=8)
-    take_profit: Decimal | None = Field(None, decimal_places=8)
-    gross_pnl: Decimal = Field(..., decimal_places=4)
-    commission: Decimal = Field(default=Decimal("0.0000"), ge=0, decimal_places=4)
+    
+    entry_price: Decimal8Positive
+    exit_price: Decimal8Positive
+    quantity: Decimal8Positive
+    stop_loss: Decimal8 | None = Field(None)
+    take_profit: Decimal8 | None = Field(None)
+    gross_pnl: Decimal4
+    commission: Decimal4NonNegative = Field(default=Decimal("0.0000"))
+    
     entry_at: datetime
     exit_at: datetime
 
@@ -57,13 +65,15 @@ class TradeUpdate(BaseModel):
     ticker: str | None = Field(None, min_length=1, max_length=20)
     timeframe: str | None = Field(None, max_length=10)
     direction: str | None = Field(None, max_length=10)
-    entry_price: Decimal | None = Field(None, gt=0, decimal_places=8)
-    exit_price: Decimal | None = Field(None, gt=0, decimal_places=8)
-    quantity: Decimal | None = Field(None, gt=0, decimal_places=8)
-    stop_loss: Decimal | None = Field(None, decimal_places=8)
-    take_profit: Decimal | None = Field(None, decimal_places=8)
-    gross_pnl: Decimal | None = Field(None, decimal_places=4)
-    commission: Decimal | None = Field(None, ge=0, decimal_places=4)
+    
+    entry_price: Decimal8Positive | None = None
+    exit_price: Decimal8Positive | None = None
+    quantity: Decimal8Positive | None = None
+    stop_loss: Decimal8 | None = None
+    take_profit: Decimal8 | None = None
+    gross_pnl: Decimal4 | None = None
+    commission: Decimal4NonNegative | None = None
+    
     entry_at: datetime | None = None
     exit_at: datetime | None = None
 

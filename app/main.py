@@ -2,7 +2,7 @@
 import logging
 import sys
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -96,7 +96,7 @@ async def root():
 
 
 @app.get("/health")
-async def health_check(db: AsyncSession = Depends(get_db)):
+async def health_check(response: Response, db: AsyncSession = Depends(get_db)):
     logger.debug("Health check requested")
     
     try:
@@ -111,6 +111,8 @@ async def health_check(db: AsyncSession = Depends(get_db)):
         }
     except Exception as e:
         logger.error(f"Health check failed: {str(e)}")
+        
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
         return {
             "status": "unhealthy",
             "database": "disconnected",

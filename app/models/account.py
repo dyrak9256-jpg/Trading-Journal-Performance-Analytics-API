@@ -1,5 +1,5 @@
 # app/models/account.py
-from sqlalchemy import Column, Integer, String, ForeignKey, Numeric, Index, CheckConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, Numeric, CheckConstraint
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -9,7 +9,6 @@ from app.models.base import TimestampMixin
 class Account(Base, TimestampMixin):
     __tablename__ = "accounts"
     __table_args__ = (
-        Index('ix_accounts_user_id', 'user_id'),
         CheckConstraint('initial_balance >= 0', name='check_positive_balance'),
         CheckConstraint(
             "broker IN ('BINANCE', 'BYBIT', 'MT4', 'MT5')",

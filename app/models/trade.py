@@ -30,7 +30,6 @@ class Trade(Base, TimestampMixin, SoftDeleteMixin):
         Index('ix_trades_account_ticker', 'account_id', 'ticker'),
         Index('ix_trades_account_timeframe', 'account_id', 'timeframe'),
         Index('ix_trades_entry_at_desc', 'entry_at', postgresql_using='btree'),
-        Index('ix_trades_net_pnl', 'net_pnl'),
         CheckConstraint('entry_price > 0', name='check_positive_entry_price'),
         CheckConstraint('exit_price > 0', name='check_positive_exit_price'),
         CheckConstraint('quantity > 0', name='check_positive_quantity'),

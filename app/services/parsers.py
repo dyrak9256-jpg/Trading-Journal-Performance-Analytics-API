@@ -66,9 +66,9 @@ class BinanceParser:
         logger.debug(f"Processing {len(df)} valid rows after cleanup")
         
         trades = []
-        grouped = df.groupby(["Symbol", "Side"])
+        grouped = df.groupby(["Symbol"])
         
-        for (symbol, side), group in grouped:
+        for (symbol,), group in grouped:
             for i in range(0, len(group), 2):
                 if i + 1 < len(group):
                     entry = group.iloc[i]
@@ -87,8 +87,11 @@ class BinanceParser:
                             logger.warning(f"Skipping trade with invalid quantity: {symbol}")
                             continue
                         
-                        gross_pnl = float(entry.get("Realized Profit", 0))
-                        commission = abs(float(entry.get("Commission", entry.get("Fee", 0))))
+                        gross_pnl = float(exit_trade.get("Realized Profit", 0))
+                        
+                        entry_comm = abs(float(entry.get("Commission", entry.get("Fee", 0))))
+                        exit_comm = abs(float(exit_trade.get("Commission", exit_trade.get("Fee", 0))))
+                        commission = entry_comm + exit_comm
                         
                         entry_time = pd.to_datetime(entry["Time"])
                         exit_time = pd.to_datetime(exit_trade["Time"])
@@ -97,9 +100,12 @@ class BinanceParser:
                             logger.warning(f"Skipping trade with invalid timestamps: {symbol}")
                             continue
                         
+                        side = str(entry["Side"]).upper()
+                        direction = "LONG" if side in ["BUY", "LONG"] else "SHORT"
+                        
                         trades.append({
                             "ticker": str(symbol).upper().strip(),
-                            "direction": "LONG" if side.upper() in ["BUY", "LONG"] else "SHORT",
+                            "direction": direction,
                             "entry_price": entry_price,
                             "exit_price": exit_price,
                             "quantity": quantity,

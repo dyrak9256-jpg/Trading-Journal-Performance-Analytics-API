@@ -68,15 +68,17 @@ async def test_login_invalid_credentials(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_get_current_user(client: AsyncClient, auth_headers: dict):
+async def test_get_current_user(client: AsyncClient):
     register_data = {
-        "email": "test@example.com",
+        "email": "currentuser@example.com",
         "password": "SecurePass123"
     }
     
     await client.post("/api/v1/auth/register", json=register_data)
     
     login_response = await client.post("/api/v1/auth/login", json=register_data)
+    assert login_response.status_code == 200
+    
     token = login_response.json()["access_token"]
     
     headers = {"Authorization": f"Bearer {token}"}
@@ -84,4 +86,4 @@ async def test_get_current_user(client: AsyncClient, auth_headers: dict):
     
     assert response.status_code == 200
     data = response.json()
-    assert data["email"] == "test@example.com"
+    assert data["email"] == "currentuser@example.com"

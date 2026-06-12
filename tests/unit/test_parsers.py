@@ -18,8 +18,8 @@ BTCUSDT,SELL,51000,0.1,100,10,2024-01-01 11:00:00
     assert result[0]["direction"] == "LONG"
     assert result[0]["entry_price"] == 50000
     assert result[0]["exit_price"] == 51000
-    assert result[0]["gross_pnl"] == 0
-    assert result[0]["commission"] == 10
+    assert result[0]["gross_pnl"] == 100
+    assert result[0]["commission"] == 20
 
 
 @pytest.mark.asyncio
